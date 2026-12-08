@@ -1,0 +1,23 @@
+{
+  "name": "muntq-rpa-ui",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Playwright + TypeScript UI automation for MUNTQ RPA",
+  "scripts": {
+    "test": "playwright test",
+    "test:public": "playwright test --project=public",
+    "test:user": "playwright test --project=user",
+    "test:admin": "playwright test --project=admin",
+    "test:smoke": "playwright test --grep @smoke",
+    "test:headed": "playwright test --headed",
+    "test:ui": "playwright test --ui",
+    "report": "playwright show-report",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "typescript": "^7.0.2"
+  }
+}
