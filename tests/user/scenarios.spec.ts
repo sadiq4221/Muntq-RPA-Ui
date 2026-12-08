@@ -180,4 +180,53 @@ test.describe('Process runs', () => {
     expect(result.Items).toHaveLength(10);
     expect(result.Items).toContainEqual(expect.objectContaining({ id: 1, source: 'jsonplaceholder' }));
   });
+
+  const errorCases = [
+    {
+      title: 'reports an error thrown by code',
+      step: node('a', 'code.run-code', 0, {
+        mode: 'Run Once for All Items',
+        language: 'JavaScript',
+        jsCode: "throw new Error('failed on purpose');",
+      }),
+      message: 'failed on purpose',
+    },
+    {
+      title: 'reports a 404 from an API',
+      step: node('a', 'http.api-request', 0, {
+        authType: 'None',
+        method: 'GET',
+        url: 'https://jsonplaceholder.typicode.com/nothing-here',
+        timeoutSeconds: '30',
+        pagination: 'No',
+      }),
+      message: 'HTTP 404',
+    },
+  ];
+
+  for (const { title, step, message } of errorCases) {
+    test(title, async ({ scenarioPage }) => {
+      await scenarioPage.load(createdId!, `QA-AUTO-error-${Date.now()}`, { nodes: [step], edges: [] });
+      const execution = await scenarioPage.run();
+
+      expect(execution.status).toBe('FAILED');
+      expect(JSON.stringify(execution.error)).toContain(message);
+    });
+  }
+
+  // Known bug, written for the correct behaviour: Playwright flags this test once it is fixed.
+  test('runs Python code', async ({ scenarioPage }) => {
+    test.fail(true, 'BUG-01: Python 3 is not installed on the server');
+
+    const step = node('a', 'code.run-code', 0, {
+      mode: 'Run Once for All Items',
+      language: 'Python',
+      pythonCode: "return [{'json': {'ok': True}}]",
+    });
+    await scenarioPage.load(createdId!, `QA-AUTO-python-${Date.now()}`, { nodes: [step], edges: [] });
+
+    const execution = await scenarioPage.run();
+
+    expect(execution.status, JSON.stringify(execution.error)).toBe('SUCCESS');
+  });
 });
